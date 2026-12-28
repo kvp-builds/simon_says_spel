@@ -8,6 +8,13 @@ const int buttons[] = {
   A1, A2, A3, A4  // geel, groen, rood, blauw
 };
 
+const int nummer[] = {
+  0,1,2,3, // lvl1
+  3,2,1,0, // lvl2
+  0,0,1,1, // lvl3
+  3,3,2,2 // lvl4
+};
+
 const int start_knop = 2;
 const int stop_knop = 3;
 
@@ -39,6 +46,13 @@ void setup() {
   pinMode(LED, OUTPUT);
 
   gaNaar(WACHTEN);
+
+  int level = 1;
+  int level_start = (level - 1) * 4; // telt de noten uit de array, elk level heeft 4 noten, maar elke keer met een ander startpunt
+  Serial.println(level_start);
+  for(int count = 0; count <= 3; count++){
+  Serial.println(nummer[level_start + count]); // begint met tellen bij het startpunt van het lvl en telt dan steeds 4 noten per level
+  }
 }
 
 void loop() {
