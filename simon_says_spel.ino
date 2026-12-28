@@ -54,7 +54,9 @@ void loop() {
   } else {
     digitalWrite(LED, LOW);
   }
-
+  if (digitalRead(stop_knop) == LOW && state != WACHTEN && state != START && state != STOP) {  // als de stop_knop ingedrukt wordt en je staat niet in WACHTEN/START/STOP ga dan naar STOP
+    gaNaar(STOP);
+  }
   switch (state) {
     case WACHTEN:
       if (digitalRead(start_knop) == LOW) {
@@ -62,11 +64,14 @@ void loop() {
       }
       break;
     case START:
-    if (digitalRead(start_knop) == HIGH && millis() - tijdStart >= 50){ // als start_knop los is gelaten en er is minimaal 50ms verstreken, dan pas naar state LAAT_ZIEN
-      gaNaar(LAAT_ZIEN);
-    } 
+      if (digitalRead(start_knop) == HIGH && millis() - tijdStart >= 50) {  // als start_knop los is gelaten en er is minimaal 50ms verstreken, dan pas naar state LAAT_ZIEN
+        gaNaar(LAAT_ZIEN);
+      }
       break;
     case STOP:
+      if (digitalRead(stop_knop) == HIGH && millis() - tijdStart >= 50) {
+        gaNaar(WACHTEN);
+      }
       break;
     case LAAT_ZIEN:
       break;
