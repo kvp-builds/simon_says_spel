@@ -1,4 +1,6 @@
 unsigned long tijdStart = 0;
+int level = 1;
+int noten_counter = 0;
 
 const int ledjes[] = {
   4, 5, 6, 7  // geel, groen, rood, blauw
@@ -9,16 +11,14 @@ const int buttons[] = {
 };
 
 const int nummer[] = {
-  0,1,2,3, // lvl1
-  3,2,1,0, // lvl2
-  0,0,1,1, // lvl3
-  3,3,2,2 // lvl4
+  0, 1, 2, 3,  // lvl1
+  3, 2, 1, 0,  // lvl2
+  0, 0, 1, 1,  // lvl3
+  3, 3, 2, 2   // lvl4
 };
 
 const int start_knop = 2;
 const int stop_knop = 3;
-
-const int LED = 13;
 
 enum STATES {
   WACHTEN,
@@ -43,31 +43,11 @@ void setup() {
   }
   pinMode(start_knop, INPUT_PULLUP);
   pinMode(stop_knop, INPUT_PULLUP);
-  pinMode(LED, OUTPUT);
 
   gaNaar(WACHTEN);
-
-  int level = 1;
-  int level_start = (level - 1) * 4; // telt de noten uit de array, elk level heeft 4 noten, maar elke keer met een ander startpunt
-  Serial.println(level_start);
-  for(int count = 0; count <= 3; count++){
-  Serial.println(nummer[level_start + count]); // begint met tellen bij het startpunt van het lvl en telt dan steeds 4 noten per level
-  }
 }
 
 void loop() {
-  for (int count = 0; count <= 3; count++) {
-    if (digitalRead(buttons[count]) == LOW) {
-      digitalWrite(ledjes[count], HIGH);
-    } else {
-      digitalWrite(ledjes[count], LOW);
-    }
-  }
-  if (digitalRead(start_knop) == LOW || digitalRead(stop_knop) == LOW) {  // start of stop ingedrukt, dan LED aan
-    digitalWrite(LED, HIGH);
-  } else {
-    digitalWrite(LED, LOW);
-  }
   if (digitalRead(stop_knop) == LOW && state != WACHTEN && state != START && state != STOP) {  // als de stop_knop ingedrukt wordt en je staat niet in WACHTEN/START/STOP ga dan naar STOP
     gaNaar(STOP);
   }
@@ -79,6 +59,8 @@ void loop() {
       break;
     case START:
       if (digitalRead(start_knop) == HIGH && millis() - tijdStart >= 50) {  // als start_knop los is gelaten en er is minimaal 50ms verstreken, dan pas naar state LAAT_ZIEN
+        level = 1; // na de 1e keer starten is het altijd lvl 1
+        noten_counter = 0; // zorgen dat de array van de noten ook op lvl 1 begint
         gaNaar(LAAT_ZIEN);
       }
       break;
@@ -88,6 +70,12 @@ void loop() {
       }
       break;
     case LAAT_ZIEN:
+      if (millis() - tijdStart <= 500) {
+        digitalWrite(ledjes[nummer[(level - 1) * 4]], HIGH);
+      } else {
+        digitalWrite(ledjes[nummer[(level - 1) * 4]], LOW);
+      }
+
       break;
     case SPELER_DRUKT:
       break;
