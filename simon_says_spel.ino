@@ -1,3 +1,5 @@
+unsigned long tijdStart = 0;
+
 const int ledjes[] = {
   4, 5, 6, 7  // geel, groen, rood, blauw
 };
@@ -55,8 +57,14 @@ void loop() {
 
   switch (state) {
     case WACHTEN:
+      if (digitalRead(start_knop) == LOW) {
+        gaNaar(START);
+      }
       break;
     case START:
+    if (digitalRead(start_knop) == HIGH && millis() - tijdStart >= 50){ // als start_knop los is gelaten en er is minimaal 50ms verstreken, dan pas naar state LAAT_ZIEN
+      gaNaar(LAAT_ZIEN);
+    } 
       break;
     case STOP:
       break;
@@ -75,5 +83,6 @@ void loop() {
 
 void gaNaar(STATES volgende) {
   state = volgende;
+  tijdStart = millis();  // tijdStart onthoudt wanneer je een state binnen stapt
   Serial.println(state);
 }
