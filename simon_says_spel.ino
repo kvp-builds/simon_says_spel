@@ -1,6 +1,11 @@
 unsigned long tijdStart = 0;
 int level = 1;
 int noten_counter = 0;
+unsigned long laatstGedrukt = 0;  // dit is ervoor om verder in de sketch de bounce van de knoppen weg te halen
+
+int knopOnthouden[] = {  // zorgen dat er onthouden kan worden welke van de 4 knoppen ingedrukt is
+  HIGH, HIGH, HIGH, HIGH
+};
 
 const int ledjes[] = {
   4, 5, 6, 7  // geel, groen, rood, blauw
@@ -49,62 +54,72 @@ void setup() {
 
 void loop() {
   if (digitalRead(stop_knop) == LOW && state != WACHTEN && state != START && state != STOP) {  // als de stop_knop ingedrukt wordt en je staat niet in WACHTEN/START/STOP ga dan naar STOP
-    for (int count = 0; count <= 3; count++) { // deze for-loop zorgt ervoor dat alle LEDjes uitgaan zodra je op de stop_knop drukt                                             
-      digitalWrite(ledjes[count], LOW);      
+    for (int count = 0; count <= 3; count++) {                                                 // deze for-loop zorgt ervoor dat alle LEDjes uitgaan zodra je op de stop_knop drukt
+      digitalWrite(ledjes[count], LOW);
     }
     gaNaar(STOP);
   }
-    switch (state) {
-      case WACHTEN:
-        if (digitalRead(start_knop) == LOW) {
-          gaNaar(START);
+  switch (state) {
+    case WACHTEN:
+      if (digitalRead(start_knop) == LOW) {
+        gaNaar(START);
+      }
+      break;
+    case START:
+      if (digitalRead(start_knop) == HIGH && millis() - tijdStart >= 50) {  // als start_knop los is gelaten en er is minimaal 50ms verstreken, dan pas naar state LAAT_ZIEN
+        level = 1;                                                          // na de 1e keer starten is het altijd lvl 1
+        noten_counter = 0;                                                  // zorgen dat de array van de noten ook op lvl 1 begint
+        gaNaar(LAAT_ZIEN);
+      }
+      break;
+    case STOP:
+      if (digitalRead(stop_knop) == HIGH && millis() - tijdStart >= 50) {
+        gaNaar(WACHTEN);
+      }
+      break;
+    case LAAT_ZIEN:
+      {
+        int beginpunt = (level - 1) * 4;  // beginpunt is nu een rekensom voor een plek in het rijtje van nummer[]
+        int noot = nummer[beginpunt];
+        if (millis() - tijdStart <= 500) {
+          digitalWrite(ledjes[nummer[beginpunt + noten_counter]], HIGH);
+        } else {
+          digitalWrite(ledjes[nummer[beginpunt + noten_counter]], LOW);
+        }
+        if (millis() - tijdStart >= 550) {  // elk rondje gaat er +1 bij de noten_counter, hierdoor schuift beginpunt telkens een plaats op
+          noten_counter += 1;
+          tijdStart = millis();  // de stopwatch resetten na elke ronde
+        }
+        if (noten_counter == 4) {
+          noten_counter = 0;  // na 4 rondes de counter weer op 0, voor andere levels
+          gaNaar(SPELER_DRUKT);
         }
         break;
-      case START:
-        if (digitalRead(start_knop) == HIGH && millis() - tijdStart >= 50) {  // als start_knop los is gelaten en er is minimaal 50ms verstreken, dan pas naar state LAAT_ZIEN
-          level = 1;                                                          // na de 1e keer starten is het altijd lvl 1
-          noten_counter = 0;                                                  // zorgen dat de array van de noten ook op lvl 1 begint
-          gaNaar(LAAT_ZIEN);
-        }
-        break;
-      case STOP:
-        if (digitalRead(stop_knop) == HIGH && millis() - tijdStart >= 50) {
-          gaNaar(WACHTEN);
-        }
-        break;
-      case LAAT_ZIEN:
-        {
-          int beginpunt = (level - 1) * 4;  // beginpunt is nu een rekensom voor een plek in het rijtje van nummer[]
-          int noot = nummer[beginpunt];
-          if (millis() - tijdStart <= 500) {
-            digitalWrite(ledjes[nummer[beginpunt + noten_counter]], HIGH);
-          } else {
-            digitalWrite(ledjes[nummer[beginpunt + noten_counter]], LOW);
-          }
-          if (millis() - tijdStart >= 550) {  // elk rondje gaat er +1 bij de noten_counter, hierdoor schuift beginpunt telkens een plaats op
-            noten_counter += 1;
-            tijdStart = millis();  // de stopwatch resetten na elke ronde
-          }
-          if (noten_counter == 4) {
-            noten_counter = 0;  // na 4 rondes de counter weer op 0, voor andere levels
-            gaNaar(SPELER_DRUKT);
-          }
-          break;
-        }
+      }
 
-      case SPELER_DRUKT:
+    case SPELER_DRUKT:
+      {
+        int knopNu = digitalRead(buttons[0]);
+        if (millis() - laatstGedrukt >= 20) {
+          if (knopNu == LOW && knopOnthouden[0] == HIGH) {
+            Serial.println("geel");
+          }
+          knopOnthouden[0] = knopNu;
+          laatstGedrukt = millis();
+        } 
         break;
-      case HERINNERING:
-        break;
-      case CHECK:
-        break;
-      case MUZIEK:
-        break;
-    }
+      }
+    case HERINNERING:
+      break;
+    case CHECK:
+      break;
+    case MUZIEK:
+      break;
   }
+}
 
-  void gaNaar(STATES volgende) {
-    state = volgende;
-    tijdStart = millis();  // tijdStart onthoudt wanneer je een state binnen stapt
-    Serial.println(state);
-  }
+void gaNaar(STATES volgende) {
+  state = volgende;
+  tijdStart = millis();  // tijdStart onthoudt wanneer je een state binnen stapt
+  Serial.println(state);
+}
