@@ -99,14 +99,16 @@ void loop() {
 
     case SPELER_DRUKT:
       {
-        int knopNu = digitalRead(buttons[0]);
         if (millis() - laatstGedrukt >= 20) {
-          if (knopNu == LOW && knopOnthouden[0] == HIGH) {
-            Serial.println("geel");
+          for (int count = 0; count <= 3; count++) {
+            int knopNu = digitalRead(buttons[count]);  
+            if (knopNu == LOW && knopOnthouden[count] == HIGH) {
+              Serial.println(count); 
+            }
+            knopOnthouden[count] = knopNu;
           }
-          knopOnthouden[0] = knopNu;
           laatstGedrukt = millis();
-        } 
+        }
         break;
       }
     case HERINNERING:
